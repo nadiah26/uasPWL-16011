@@ -8,13 +8,22 @@ class Home extends BaseController
 {
     public function index()
     {
-        $data = ['title' => 'Space Laundry | Home'];
+        // 1. Inisialisasi LayananModel
+        $layananModel = new LayananModel();
+
+        // 2. Ambil data layanan dari database
+        $data = [
+            'title'  => 'Space Laundry | Home',
+            'produk' => $layananModel->findAll() 
+        ];
+
+        // 3. Kirim data ke view v_home
         return view('v_home', $data);
     }
 
     public function layanan()
     {
-        // Jika Anda ingin membuat halaman publik untuk layanan, kodenya bisa ditaruh di sini nanti
+        // Jika ingin membuat halaman publik untuk layanan, kodenya bisa ditaruh di sini nanti
         $data = ['title' => 'Layanan Kami | Space Laundry'];
         return view('v_layanan', $data);
     }

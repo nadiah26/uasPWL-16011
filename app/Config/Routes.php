@@ -14,6 +14,9 @@ $routes->get('harga', 'Home::harga');
 
 // Rute Ekstra (Bawaan project Anda)
 $routes->get('/produk', 'ProdukController::index');
+// Tambahkan baris baru ini di bawah rute produk Anda:
+$routes->get('produk/cetak-pdf/(:num)', 'ProdukController::generatePdf/$1');
+
 $routes->get('/keranjang', 'TransaksiController::index');
 
 // Rute Pelanggan Bikin Pesanan (Publik)

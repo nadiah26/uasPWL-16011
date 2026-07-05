@@ -4,16 +4,19 @@ namespace App\Controllers;
 
 use App\Models\PesananModel;
 use App\Models\LayananModel;
+use App\Libraries\Cart; // Ambil library Cart yang dibuat di langkah 1
 
 class Pesanan extends BaseController
 {
     protected $pesananModel;
     protected $layananModel;
+    protected $cart; // Tambahkan properti cart
 
     public function __construct()
     {
         $this->pesananModel = new PesananModel();
         $this->layananModel = new LayananModel();
+        $this->cart = new Cart(); // Inisialisasi library cart di sini
     }
 
     // Tampil Data (READ)
@@ -120,5 +123,71 @@ class Pesanan extends BaseController
         $this->pesananModel->delete($id);
         session()->setFlashdata('pesan', 'Pesanan berhasil dibatalkan/dihapus.');
         return redirect()->to(base_url('pesanan'));
+    }
+
+
+    /* =========================================================================
+       TEMPAT CODING FITUR CART (KERANJANG BELANJA) SESUAI SOAL UJIAN
+       ========================================================================= */
+
+    // Halaman untuk melihat isi keranjang belanja
+    public function keranjang()
+    {
+        $data = [
+            'title'      => 'Keranjang Belanja | Space Laundry',
+            'cart_items' => $this->cart->contents(), // Mengambil isi cart
+            'total'      => $this->cart->total()     // Menghitung total()
+        ];
+        return view('pesanan/v_keranjang', $data); // Diarahkan ke file baru v_keranjang
+    }
+
+    // 1. insert() : Menambah item ke keranjang belanja
+    public function tambah_ke_cart($id)
+    {
+        $layanan = $this->layananModel->find($id);
+
+        if ($layanan) {
+            $item = [
+                'id'           => $layanan['id'],
+                'nama_layanan' => $layanan['nama_layanan'],
+                'harga'        => $layanan['harga'],
+                'qty'          => 1 // Default tambah 1 item
+            ];
+
+            $this->cart->insert($item);
+            session()->setFlashdata('pesan', 'Layanan berhasil dimasukkan ke keranjang!');
+        }
+
+        return redirect()->to(base_url('pesanan/keranjang'));
+    }
+
+    // 2. update() : Mengubah quantity barang/layanan yang dipesan
+    public function ubah_qty_cart()
+    {
+        $id = $this->request->getPost('id');
+        $qty = $this->request->getPost('qty');
+
+        $this->cart->update($id, $qty);
+
+        session()->setFlashdata('pesan', 'Jumlah pesanan keranjang berhasil diperbarui.');
+        return redirect()->to(base_url('pesanan/keranjang'));
+    }
+
+    // 4. remove() : Menghapus item dari cart
+    public function hapus_item_cart($id)
+    {
+        $this->cart->remove($id);
+
+        session()->setFlashdata('pesan', 'Item berhasil dihapus dari keranjang.');
+        return redirect()->to(base_url('pesanan/keranjang'));
+    }
+
+    // 5. destroy() : Mengosongkan keranjang belanja
+    public function bersihkan_cart()
+    {
+        $this->cart->destroy();
+
+        session()->setFlashdata('pesan', 'Keranjang belanja Anda telah dikosongkan.');
+        return redirect()->to(base_url('pesanan/keranjang'));
     }
 }
